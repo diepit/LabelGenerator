@@ -1,0 +1,11 @@
+# Dữ liệu công ty — không đưa lên GitHub
+Document/
+*.xls
+*.xlsx
+*.docx
+.condux/
+node_modules/
+
+# Chỉ để trên máy: kế hoạch nội bộ và test dùng dữ liệu thật
+KE_HOACH.md
+tests/local/

@@ -1,0 +1,33 @@
+# LabelGenerator
+
+Web app chuyển file **PXK (Bảng kê chứng từ phiếu xuất, .xls/.xlsx)** thành **nhãn cấp phát 72×72 mm** để in bằng máy in nhãn Godex.
+Không cần cài đặt. File Excel chỉ được đọc trong trình duyệt và không tải lên server nào.
+
+## Cách dùng
+1. Mở trang web và kéo thả file PXK vào trang.
+2. **Kiểm tra dữ liệu**: mỗi dòng là một nhãn, đã xếp theo *Số lô SP*, rồi *Tên SP*, rồi *Ngày TH*, để nhãn cùng lô và cùng sản phẩm luôn đứng liền nhau.
+   - Bấm vào một dòng để xem từng cột Excel gốc, kết quả và quy tắc đã áp dụng. Bạn sửa tay được.
+   - Cảnh báo (tam giác vàng): bấm **Loại cảnh báo** để chọn loại nào được báo. Có 2 nhóm: *Thiếu dữ liệu* (Số lô SP, Tên SP, Mã/Tên NPL, Số lô NPL, Người TH) và *Dữ liệu sai hoặc cần xem lại* (Số lượng không đọc được, số lẻ bị làm tròn, kho lạ, Ngày TH lỗi, HSD trước Ngày TH). Mặc định chỉ bật Thiếu Số lô SP và Thiếu Tên SP; lựa chọn được lưu trên trình duyệt.
+   - Bấm ô "dòng có cảnh báo" hoặc tick *Chỉ dòng có cảnh báo* để lọc riêng. Sửa tay xong thì cảnh báo của dòng đó tự hết.
+   - Bỏ tick những dòng không muốn in.
+   - Tab **Quy tắc xử lý** → **Sửa quy tắc**: sửa danh sách **Người kiểm tra** (thêm người mới), Người TH, Người kiểm tra và cách làm tròn Số lượng theo kho (thêm/bỏ kho; kho không có trong bảng dùng Người kiểm tra của *kho khác*), ngưỡng số lẻ, dấu tách cột W, định dạng ngày. Phải ghi *Lý do sửa*; hộp sửa cho xem trước các thay đổi và số nhãn bị ảnh hưởng. Mỗi lần lưu là một **phiên bản mới**.
+   - **Lịch sử**: xem từng phiên bản (thời gian, người sửa, lý do, thay đổi gì). **Quay về bản này** tạo một phiên bản mới với nội dung bản cũ, nên không mất bản nào. Lịch sử lưu trên trình duyệt; dùng *Tải lịch sử về (.json)* để sao lưu hoặc chuyển sang máy khác (*Nhập lịch sử*).
+3. **Xem trước nhãn**: các nhãn hiện đúng thứ tự in.
+   - **Cài đặt nhãn** → *Tên nhãn*: đổi dòng tiêu đề `NHÃN CẤP PHÁT` để dùng cho loại nhãn khác.
+4. **Xuất Word**: tải file `.docx`. **In nhãn**: in thẳng từ trình duyệt.
+
+## In bằng máy Godex
+- Mặc định mỗi trang có 4 nhãn. Trang rộng 72 mm, cao 4 × (72 + 3) mm. Chỉnh trong **Cài đặt nhãn** cho khớp cuộn giấy (khoảng hở, số nhãn/trang).
+- Driver Godex: khổ giấy 72 × 72 mm, loại giấy *Label with gaps* (khoảng hở 3 mm).
+- In từ trình duyệt: lề **Không có (None)**, tỉ lệ **100%**, tắt *Đầu trang và chân trang*.
+- Nếu máy in vẫn lệch nhãn, đặt *Số nhãn trên 1 trang = 1*.
+
+## Quy tắc
+Xem tab **Quy tắc xử lý** trong app.
+Code quy tắc nằm trong [rules.js](rules.js).
+
+## Kiểm tra
+```
+node tests/rules.test.js
+```
+Test chỉ dùng dữ liệu giả: tự dựng một file PXK mẫu trong bộ nhớ rồi kiểm tra cách đọc, xử lý, cảnh báo, sắp xếp và lịch sử quy tắc. Test đối chiếu với file thật nằm trong `tests/local/` và chỉ có trên máy, không đưa lên GitHub.

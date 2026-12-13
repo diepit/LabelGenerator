@@ -1,0 +1,104 @@
+/* Phosphor Icons (MIT) - chỉ giữ các icon app dùng */
+@font-face {
+  font-family: "Phosphor";
+  src: url("./Phosphor.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.ph {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: "Phosphor" !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+
+  /* Enable Ligatures ================ */
+  letter-spacing: 0;
+  -webkit-font-feature-settings: "liga";
+  -moz-font-feature-settings: "liga=1";
+  -moz-font-feature-settings: "liga";
+  -ms-font-feature-settings: "liga" 1;
+  font-feature-settings: "liga";
+  -webkit-font-variant-ligatures: discretionary-ligatures;
+  font-variant-ligatures: discretionary-ligatures;
+
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
+.ph.ph-microsoft-excel-logo:before {
+  content: "\eb6c";
+}
+.ph.ph-microsoft-word-logo:before {
+  content: "\eb6a";
+}
+.ph.ph-upload-simple:before {
+  content: "\e4c0";
+}
+.ph.ph-gear-six:before {
+  content: "\e272";
+}
+.ph.ph-printer:before {
+  content: "\e3dc";
+}
+.ph.ph-magnifying-glass:before {
+  content: "\e30c";
+}
+.ph.ph-warning:before {
+  content: "\e4e0";
+}
+.ph.ph-warning-circle:before {
+  content: "\e4e2";
+}
+.ph.ph-x:before {
+  content: "\e4f6";
+}
+.ph.ph-arrow-counter-clockwise:before {
+  content: "\e038";
+}
+.ph.ph-table:before {
+  content: "\e476";
+}
+.ph.ph-eye:before {
+  content: "\e220";
+}
+.ph.ph-list-checks:before {
+  content: "\eadc";
+}
+.ph.ph-tag:before {
+  content: "\e478";
+}
+.ph.ph-package:before {
+  content: "\e390";
+}
+.ph.ph-funnel:before {
+  content: "\e266";
+}
+.ph.ph-check-circle:before {
+  content: "\e184";
+}
+.ph.ph-info:before {
+  content: "\e2ce";
+}
+.ph.ph-shield-check:before {
+  content: "\e40c";
+}
+.ph.ph-caret-down:before {
+  content: "\e136";
+}
+.ph.ph-file-arrow-up:before {
+  content: "\e61e";
+}
+.ph.ph-check-square-offset:before {
+  content: "\e188";
+}
+.ph.ph-square-half:before {
+  content: "\e462";
+}

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabelGenerator by Vanh</title>
+  <meta name="app-version" content="2026.12.13-11">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preload" href="vendor/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/phosphor/phosphor-subset.css?v=2026.12.13-11">
+  <link rel="stylesheet" href="styles.css?v=2026.12.13-11">
+  <style id="print-page-style"></style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i class="ph ph-tag"></i></span>
+      <span class="brand-text">
+        <strong>LabelGenerator by Vanh</strong>
+        <span>Từ file PXK ra nhãn 72×72 mm</span>
+      </span>
+    </div>
+    <div class="actions">
+      <button id="btn-settings" class="btn ghost" type="button" title="Cài đặt nhãn"><i class="ph ph-gear-six"></i><span class="lbl">Cài đặt nhãn</span></button>
+      <button id="btn-docx" class="btn" type="button" disabled title="Xuất Word"><i class="ph ph-microsoft-word-logo"></i><span class="lbl">Xuất Word</span></button>
+      <button id="btn-print" class="btn primary" type="button" disabled title="In nhãn"><i class="ph ph-printer"></i><span class="lbl">In nhãn</span></button>
+    </div>
+  </header>
+
+  <main>
+    <input id="file" type="file" accept=".xls,.xlsx" hidden>
+
+    <!-- Trạng thái trống: chưa mở file -->
+    <section id="drop" class="drop" aria-label="Mở file PXK">
+      <div class="drop-main">
+        <span class="drop-icon" aria-hidden="true"><i class="ph ph-file-arrow-up"></i></span>
+        <h1>Mở file PXK để tạo nhãn</h1>
+        <p class="drop-sub">Kéo thả file .xls hoặc .xlsx vào khung này, hoặc chọn file trên máy.</p>
+        <div class="drop-cta">
+          <button id="btn-pick" class="btn primary" type="button"><i class="ph ph-upload-simple"></i>Chọn file</button>
+        </div>
+        <p class="drop-note"><i class="ph ph-shield-check"></i>File chỉ được đọc trên máy này, không tải lên mạng.</p>
+        <p id="file-info" class="file-info" role="alert"></p>
+      </div>
+      <div class="drop-flow">
+        <div class="flow-item"><i class="ph ph-microsoft-excel-logo"></i><div><b>Mở file</b><span>App đọc bảng kê, áp quy tắc và xếp nhãn theo lô và sản phẩm.</span></div></div>
+        <div class="flow-item"><i class="ph ph-list-checks"></i><div><b>Kiểm tra</b><span>Xem giá trị gốc và kết quả từng dòng, sửa tay khi cần.</span></div></div>
+        <div class="flow-item"><i class="ph ph-printer"></i><div><b>Xuất Word hoặc In</b><span>Nhãn 72×72 mm, nhiều nhãn mỗi trang cho máy Godex.</span></div></div>
+      </div>
+    </section>
+
+    <section id="work" hidden>
+      <div class="filebar">
+        <span class="file-icon" aria-hidden="true"><i class="ph ph-microsoft-excel-logo"></i></span>
+        <div class="file-text">
+          <b id="file-name"></b>
+          <span id="file-meta"></span>
+        </div>
+        <button id="btn-change" class="btn small" type="button"><i class="ph ph-upload-simple"></i>Đổi file</button>
+      </div>
+
+      <div class="stats" id="summary"></div>
+
+      <div class="filters">
+        <label class="field f-lot"><span>Số lô SP</span>
+          <span class="input"><i class="ph ph-tag"></i><input id="f-lot" type="search" list="dl-lot" placeholder="vd. 010126" autocomplete="off"></span>
+        </label>
+        <datalist id="dl-lot"></datalist>
+        <label class="field f-sp"><span>Tên SP</span>
+          <span class="input"><i class="ph ph-package"></i><input id="f-sp" type="search" list="dl-sp" placeholder="Gõ không dấu cũng được" autocomplete="off"></span>
+        </label>
+        <datalist id="dl-sp"></datalist>
+        <label class="field f-q"><span>Tìm khác</span>
+          <span class="input"><i class="ph ph-magnifying-glass"></i><input id="q" type="search" placeholder="Mã NPL, tên NPL, số phiếu" autocomplete="off"></span>
+        </label>
+        <label class="field"><span>Kho</span>
+          <select id="f-kho"><option value="">Tất cả kho</option></select>
+        </label>
+        <div class="warn-ctl">
+          <label class="toggle" id="f-warn-label"><input type="checkbox" id="f-warn"><i class="ph ph-warning"></i>Chỉ dòng có cảnh báo</label>
+          <button class="btn" id="btn-warn-types" type="button" title="Chọn loại cảnh báo cần báo"><i class="ph ph-list-checks"></i>Loại cảnh báo <span class="count" id="warn-types-count"></span></button>
+        </div>
+        <span class="grow"></span>
+        <div class="sel-group">
+          <button class="btn small" id="sel-all" type="button">Chọn tất cả đang lọc</button>
+          <button class="btn small ghost" id="sel-none" type="button">Bỏ chọn đang lọc</button>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="check" type="button" role="tab"><i class="ph ph-table"></i>Kiểm tra dữ liệu</button>
+        <button class="tab" data-tab="preview" type="button" role="tab"><i class="ph ph-eye"></i>Xem trước nhãn <span class="count" id="count-preview">0</span></button>
+        <button class="tab" data-tab="rules" type="button" role="tab"><i class="ph ph-info"></i>Quy tắc xử lý</button>
+      </nav>
+
+      <div class="tabpane" id="tab-check">
+        <p class="hint">Bấm vào một dòng để xem giá trị gốc từng cột Excel và kết quả, sửa tay nếu cần. Nhãn được xếp theo Số lô SP, trong mỗi lô thì các dòng cùng Tên SP đứng liền nhau theo Ngày TH. Đường kẻ đậm là đổi lô, đường kẻ xanh là đổi sản phẩm.</p>
+        <div class="table-wrap">
+          <table class="grid" id="grid">
+            <colgroup>
+              <col style="width:36px"><col style="width:58px"><col style="width:90px"><col style="width:200px"><col style="width:86px">
+              <col style="width:220px"><col style="width:156px"><col style="width:126px"><col style="width:220px"><col style="width:104px">
+              <col style="width:104px"><col style="width:90px"><col style="width:82px"><col style="width:60px"><col style="width:62px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="c-sel"><input type="checkbox" id="chk-head" title="Chọn hoặc bỏ chọn các dòng đang lọc" aria-label="Chọn tất cả đang lọc"></th>
+                <th>Dòng</th><th>Số lô SP</th><th>Tên SP</th><th>Mã NPL</th><th>Tên NPL</th><th>Số lô NPL</th>
+                <th class="num">Số lượng</th><th>NCC</th><th>NSX</th><th>HSD</th><th>Ngày TH</th><th>Người TH</th><th>Kho</th>
+                <th title="Cảnh báo"><i class="ph ph-warning" aria-label="Cảnh báo"></i></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tabpane" id="tab-preview" hidden>
+        <p class="hint" id="preview-hint"></p>
+        <div class="preview" id="preview"></div>
+        <div class="more"><button class="btn" id="btn-more" type="button" hidden><i class="ph ph-caret-down"></i>Xem thêm</button></div>
+      </div>
+
+      <div class="tabpane" id="tab-rules" hidden>
+        <div class="rules-bar">
+          <div class="rules-ver">
+            <b id="rules-ver"></b>
+            <span id="rules-ver-meta"></span>
+          </div>
+          <span class="grow"></span>
+          <button class="btn" id="btn-rules-hist" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Lịch sử <span class="count" id="rules-hist-count"></span></button>
+          <button class="btn primary" id="btn-rules-edit" type="button">Sửa quy tắc</button>
+        </div>
+        <div class="rule-groups">
+          <section class="rule-group">
+            <h3>Giữ nguyên</h3>
+            <p>Chép thẳng từ Excel. Ô trống thì nhãn để trống.</p>
+            <dl class="rule"><dt>Tên NPL</dt><dd><span class="src"><span class="col">G</span> Tên vật tư</span></dd></dl>
+            <dl class="rule"><dt>Mã NPL</dt><dd><span class="src"><span class="col">F</span> Mã vật tư</span></dd></dl>
+            <dl class="rule"><dt>Số lô NPL</dt><dd><span class="src"><span class="col">I</span> Mã lô</span></dd></dl>
+            <dl class="rule"><dt>NCC</dt><dd><span class="src"><span class="col">AC</span> Nhà cung cấp</span></dd></dl>
+            <dl class="rule"><dt>NSX</dt><dd><span class="src"><span class="col">AE</span> Ngày sản xuất</span><span id="rv-nsx"></span></dd></dl>
+            <dl class="rule"><dt>HSD</dt><dd><span class="src"><span class="col">S</span> HSD</span><span id="rv-hsd"></span></dd></dl>
+          </section>
+          <section class="rule-group">
+            <h3>Tính toán</h3>
+            <p>Định dạng hoặc tách chữ từ cột gốc. Sửa được.</p>
+            <dl class="rule"><dt>Số lượng</dt><dd><span class="src"><span class="col">J</span> Số lượng + <span class="col">H</span> Đvt</span><span id="rv-qty"></span></dd></dl>
+            <dl class="rule"><dt>Tên SP</dt><dd><span class="src"><span class="col">W</span> Tên sản phẩm</span><span id="rv-ten"></span></dd></dl>
+            <dl class="rule"><dt>Số lô SP</dt><dd><span class="src"><span class="col">W</span> Tên sản phẩm</span><span id="rv-lot"></span></dd></dl>
+            <dl class="rule"><dt>Ngày TH</dt><dd><span class="src"><span class="col">B</span> Ngày</span><span id="rv-ngay"></span></dd></dl>
+          </section>
+          <section class="rule-group">
+            <h3>Theo kho</h3>
+            <p>Người TH và cách làm tròn Số lượng theo cột <span class="col">M</span> Kho. Sửa được.</p>
+            <table class="kho-table"><thead><tr><th>Kho</th><th>Người TH</th><th>Người kiểm tra</th><th>Số lượng</th></tr></thead><tbody id="rv-kho"></tbody></table>
+            <dl class="rule"><dt>Kho khác</dt><dd id="rv-khac"></dd></dl>
+            <dl class="rule"><dt>Danh sách người kiểm tra</dt><dd id="rv-kt"></dd></dl>
+          </section>
+        </div>
+        <p class="hint rules-note">Chỉ lấy các dòng có mã chứng từ (cột A) và mã vật tư (cột F). Dòng chữ ký cuối file được bỏ qua. Cột được nhận theo tiêu đề, nên file có chèn thêm cột vẫn đọc đúng. Thứ tự in: Số lô SP, rồi Tên SP (theo thứ tự xuất hiện trong file), rồi Ngày TH.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Chi tiết 1 dòng -->
+  <dialog id="detail" class="dlg wide" aria-labelledby="detail-title">
+    <form method="dialog">
+      <div class="dlg-head">
+        <div>
+          <h2 id="detail-title">Chi tiết</h2>
+          <p>Ô có nền xanh là ô đã sửa tay.</p>
+        </div>
+        <button class="btn ghost icon" value="close" aria-label="Đóng"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="dlg-body">
+        <div class="detail-grid">
+          <div>
+            <h3>Đầu vào từ Excel</h3>
+            <table class="kv kv-input" id="detail-input"></table>
+            <h3>Kết quả trên nhãn</h3>
+            <table class="kv" id="detail-output"></table>
+            <ul class="warns" id="detail-warns"></ul>
+          </div>
+          <div class="detail-side">
+            <h3>Nhãn</h3>
+            <div id="detail-label" class="preview single"></div>
+          </div>
+        </div>
+      </div>
+      <div class="dlg-actions">
+        <button class="btn ghost" id="detail-reset" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Khôi phục giá trị gốc</button>
+        <span class="grow"></span>
+        <button class="btn primary" value="close">Xong</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Sửa quy tắc -->
+  <dialog id="rules-dlg" class="dlg wide" aria-labelledby="rules-title">
+    <form method="dialog" id="rules-form" novalidate>
+      <div class="dlg-head">
+        <div>
+          <h2 id="rules-title">Sửa quy tắc xử lý</h2>
+          <p id="rules-dlg-sub">Lưu thành phiên bản mới. Bản cũ vẫn giữ trong Lịch sử.</p>
+        </div>
+        <button class="btn ghost icon" value="cancel" aria-label="Đóng"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="dlg-body rules-edit">
+        <section>
+          <h3>Người kiểm tra</h3>
+          <p class="hint">Danh sách để chọn trong bảng kho bên dưới.</p>
+          <div class="kt-list" id="re-kt"></div>
+          <button class="btn small" id="re-add-kt" type="button">Thêm người kiểm tra</button>
+        </section>
+        <section>
+          <h3>Theo kho</h3>
+          <table class="kho-table edit">
+            <thead><tr><th>Mã kho (cột M)</th><th>Người TH</th><th>Người kiểm tra</th><th>Số lượng</th><th><span class="sr">Xoá</span></th></tr></thead>
+            <tbody id="re-kho"></tbody>
+          </table>
+          <button class="btn small" id="re-add-kho" type="button">Thêm kho</button>
+          <div class="form re-khac">
+            <label>Kho không có trong bảng: Người kiểm tra<select name="ktKhac" id="re-khac"></select></label>
+          </div>
+        </section>
+        <section>
+          <h3>Số lượng theo ngưỡng</h3>
+          <p class="hint">Dùng cho các kho chọn "Theo ngưỡng".</p>
+          <div class="form cols-3">
+            <label>Ngưỡng nhỏ<input name="low" type="number" min="0" step="any"></label>
+            <label>Ngưỡng lớn<input name="high" type="number" min="0" step="any"></label>
+            <span></span>
+            <label>Số lẻ khi ≤ ngưỡng nhỏ<input name="lowDec" type="number" min="0" max="4" step="1"></label>
+            <label>Số lẻ ở giữa<input name="midDec" type="number" min="0" max="4" step="1"></label>
+            <label>Số lẻ khi ≥ ngưỡng lớn<input name="highDec" type="number" min="0" max="4" step="1"></label>
+          </div>
+        </section>
+        <section>
+          <h3>Tách cột W (Tên sản phẩm)</h3>
+          <p class="hint">Khoảng trắng trong dấu tách cũng được tính. Mặc định là <code>␣-␣</code> và <code>.␣</code></p>
+          <div class="form">
+            <label>Số lô SP = phần trước dấu<input name="lotSep" type="text" spellcheck="false"></label>
+            <label>Tên SP = phần sau dấu<input name="nameSep" type="text" spellcheck="false"></label>
+            <label class="full">Thử với chuỗi<input id="re-try" type="text" value="010126 - 2. Kem dưỡng mẫu A" spellcheck="false"></label>
+          </div>
+          <p class="re-try-out" id="re-try-out"></p>
+        </section>
+        <section>
+          <h3>Định dạng ngày</h3>
+          <div class="form">
+            <label>Ngày TH<select name="ngayTH"><option value="yy">dd/mm/yy</option><option value="yyyy">dd/mm/yyyy</option></select></label>
+            <label>NSX và HSD<select name="nsxHsd"><option value="yy">dd/mm/yy</option><option value="yyyy">dd/mm/yyyy</option></select></label>
+          </div>
+        </section>
+        <section class="re-save">
+          <h3>Ghi lại lần sửa</h3>
+          <div class="form">
+            <label>Người sửa<input name="by" type="text" autocomplete="name"></label>
+            <label>Lý do sửa<input name="note" type="text" placeholder="vd. Kho BBC2 đổi người thực hiện"></label>
+          </div>
+          <div class="re-diff" id="re-diff"></div>
+          <p class="re-err" id="re-err" role="alert"></p>
+        </section>
+      </div>
+      <div class="dlg-actions">
+        <button class="btn ghost" id="re-default" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Điền quy tắc ban đầu</button>
+        <span class="grow"></span>
+        <button class="btn" value="cancel">Huỷ</button>
+        <button class="btn primary" id="re-save" type="button">Lưu phiên bản mới</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Lịch sử quy tắc -->
+  <dialog id="hist-dlg" class="dlg wide" aria-labelledby="hist-title">
+    <form method="dialog">
+      <div class="dlg-head">
+        <div>
+          <h2 id="hist-title">Lịch sử quy tắc</h2>
+          <p>Mỗi lần lưu hoặc quay về đều tạo một phiên bản mới, không xoá bản nào.</p>
+        </div>
+        <button class="btn ghost icon" value="close" aria-label="Đóng"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="dlg-body"><ol class="hist" id="hist-list"></ol></div>
+      <div class="dlg-actions">
+        <button class="btn ghost" id="hist-export" type="button">Tải lịch sử về (.json)</button>
+        <button class="btn ghost" id="hist-import" type="button">Nhập lịch sử</button>
+        <input type="file" id="hist-file" accept=".json,application/json" hidden>
+        <span class="grow"></span>
+        <button class="btn" value="close">Đóng</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Chọn loại cảnh báo -->
+  <dialog id="warn-dlg" class="dlg" aria-labelledby="warn-title">
+    <form method="dialog" id="warn-form">
+      <div class="dlg-head">
+        <div>
+          <h2 id="warn-title">Loại cảnh báo</h2>
+          <p>Tick loại nào thì app báo loại đó. Lưu trên trình duyệt này.</p>
+        </div>
+        <button class="btn ghost icon" value="cancel" aria-label="Đóng"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="dlg-body" id="warn-list"></div>
+      <div class="dlg-actions">
+        <button class="btn ghost" id="warn-default" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Mặc định</button>
+        <button class="btn ghost" id="warn-all" type="button">Chọn hết</button>
+        <span class="grow"></span>
+        <button class="btn" value="cancel">Huỷ</button>
+        <button class="btn primary" value="ok">Áp dụng</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cài đặt -->
+  <dialog id="settings" class="dlg" aria-labelledby="settings-title">
+    <form method="dialog" id="settings-form">
+      <div class="dlg-head">
+        <div>
+          <h2 id="settings-title">Cài đặt nhãn</h2>
+          <p>Lưu trên trình duyệt này.</p>
+        </div>
+        <button class="btn ghost icon" value="cancel" aria-label="Đóng"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="dlg-body">
+        <div class="form">
+          <label>Rộng nhãn (mm)<input name="labelW" type="number" step="0.5" min="20" max="200"></label>
+          <label>Cao nhãn (mm)<input name="labelH" type="number" step="0.5" min="20" max="200"></label>
+          <label>Khoảng hở giữa 2 nhãn (mm)<input name="gap" type="number" step="0.5" min="0" max="20"></label>
+          <label>Số nhãn trên 1 trang<input name="perPage" type="number" step="1" min="1" max="7"></label>
+          <label>Lề từ mép nhãn tới khung (mm)<input name="inset" type="number" step="0.5" min="0" max="10"></label>
+          <span></span>
+          <label class="full">Tên công ty<input name="company" type="text"></label>
+          <label class="full">Tên nhãn<input name="title" type="text" placeholder="vd. NHÃN CẤP PHÁT"></label>
+        </div>
+        <div class="callout"><i class="ph ph-printer"></i>
+          <p>Trang Word và trang in rộng bằng nhãn, cao bằng số nhãn × (cao nhãn + khoảng hở), nên các nhãn cách đều nhau trên giấy cuộn. Trên driver Godex chọn khổ giấy bằng kích thước nhãn, loại giấy <i>Label with gaps</i>.</p>
+        </div>
+      </div>
+      <div class="dlg-actions">
+        <button class="btn ghost" id="settings-default" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Mặc định</button>
+        <span class="grow"></span>
+        <button class="btn" value="cancel">Huỷ</button>
+        <button class="btn primary" value="ok">Lưu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="loader" class="loader" hidden role="status" aria-live="polite">
+    <div class="loader-card">
+      <strong id="loader-title">Đang xử lý</strong>
+      <span id="loader-detail"></span>
+      <div id="loader-bar" class="bar indeterminate"><div id="loader-fill" class="bar-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="print-area" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="vendor/xlsx.full.min.js?v=2026.12.13-11"></script>
+  <script src="vendor/docx.umd.js?v=2026.12.13-11"></script>
+  <script src="rules.js?v=2026.12.13-11"></script>
+  <script src="rules-history.js?v=2026.12.13-11"></script>
+  <script src="excel-reader.js?v=2026.12.13-11"></script>
+  <script src="label.js?v=2026.12.13-11"></script>
+  <script src="app.js?v=2026.12.13-11"></script>
+</body>
+</html>
