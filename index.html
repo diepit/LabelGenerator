@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LabelGenerator by Vanh</title>
-  <meta name="app-version" content="2026.12.13-13">
+  <meta name="app-version" content="2026.12.13-14">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#0e6b5c">
   <script>try{var t=localStorage.getItem('nhan-cap-phat.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
@@ -12,8 +12,8 @@
   <link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="preload" href="vendor/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="vendor/phosphor/phosphor-subset.css?v=2026.12.13-13">
-  <link rel="stylesheet" href="styles.css?v=2026.12.13-13">
+  <link rel="stylesheet" href="vendor/phosphor/phosphor-subset.css?v=2026.12.13-14">
+  <link rel="stylesheet" href="styles.css?v=2026.12.13-14">
   <style id="print-page-style"></style>
 </head>
 <body>
@@ -146,7 +146,8 @@
           </div>
           <span class="grow"></span>
           <button class="btn" id="btn-rules-hist" type="button"><i class="ph ph-arrow-counter-clockwise"></i>Lịch sử <span class="count" id="rules-hist-count"></span></button>
-          <button class="btn primary" id="btn-rules-edit" type="button">Sửa quy tắc</button>
+          <button class="btn ghost" id="btn-lock" type="button" hidden></button>
+          <button class="btn primary" id="btn-rules-edit" type="button"><i class="ph ph-lock-simple" id="rules-edit-ico"></i>Sửa quy tắc</button>
         </div>
         <div class="rule-groups">
           <section class="rule-group">
@@ -310,6 +311,26 @@
     </form>
   </dialog>
 
+  <!-- Nhập mã PIN để sửa quy tắc -->
+  <dialog id="pin-dlg" class="dlg dlg-sm" aria-labelledby="pin-title">
+    <form method="dialog" id="pin-form">
+      <div class="dlg-head">
+        <div>
+          <h2 id="pin-title">Nhập mã PIN</h2>
+          <p>Chỉ người giữ mã PIN mới sửa được quy tắc xử lý. Sau khi mở, quy tắc mở khoá tới khi bạn bấm Khoá lại hoặc đóng trang.</p>
+        </div>
+        <button class="btn ghost icon" value="close" formnovalidate aria-label="Đóng"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="dlg-body">
+        <label class="field"><span>Mã PIN</span>
+          <span class="input"><i class="ph ph-lock-simple"></i><input id="pin-input" type="password" autocomplete="off" spellcheck="false"></span>
+        </label>
+        <p class="pin-err" id="pin-err" role="alert"></p>
+      </div>
+      <div class="dlg-actions"><span class="grow"></span><button class="btn ghost" value="close" formnovalidate>Huỷ</button><button class="btn primary" id="pin-ok" value="ok"><i class="ph ph-lock-simple-open"></i>Mở khoá</button></div>
+    </form>
+  </dialog>
+
   <!-- Hướng dẫn cài app khi trình duyệt không tự hiện hộp cài -->
   <dialog id="install-dlg" class="dlg" aria-labelledby="install-title">
     <form method="dialog">
@@ -403,12 +424,14 @@
   <div id="print-area" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="vendor/xlsx.full.min.js?v=2026.12.13-13"></script>
-  <script src="vendor/docx.umd.js?v=2026.12.13-13"></script>
-  <script src="rules.js?v=2026.12.13-13"></script>
-  <script src="rules-history.js?v=2026.12.13-13"></script>
-  <script src="excel-reader.js?v=2026.12.13-13"></script>
-  <script src="label.js?v=2026.12.13-13"></script>
-  <script src="app.js?v=2026.12.13-13"></script>
+  <script src="vendor/xlsx.full.min.js?v=2026.12.13-14"></script>
+  <script src="vendor/docx.umd.js?v=2026.12.13-14"></script>
+  <script src="rules.js?v=2026.12.13-14"></script>
+  <script src="rules-history.js?v=2026.12.13-14"></script>
+  <script src="pin-lock.js?v=2026.12.13-14"></script>
+  <script src="pin-config.js?v=2026.12.13-14"></script>
+  <script src="excel-reader.js?v=2026.12.13-14"></script>
+  <script src="label.js?v=2026.12.13-14"></script>
+  <script src="app.js?v=2026.12.13-14"></script>
 </body>
 </html>

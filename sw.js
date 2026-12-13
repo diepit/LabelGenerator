@@ -11,7 +11,7 @@ const q = '?v=' + encodeURIComponent(V);
 
 // file trang yêu cầu kèm ?v=
 const VERSIONED = [
-  'styles.css', 'app.js', 'rules.js', 'rules-history.js', 'excel-reader.js', 'label.js', 'worker.js',
+  'styles.css', 'app.js', 'rules.js', 'rules-history.js', 'pin-lock.js', 'pin-config.js', 'excel-reader.js', 'label.js', 'worker.js',
   'vendor/xlsx.full.min.js', 'vendor/docx.umd.js', 'vendor/phosphor/phosphor-subset.css',
 ];
 // file trang yêu cầu không kèm ?v=

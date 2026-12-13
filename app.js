@@ -737,6 +737,54 @@
   }
 
   // ---------- sự kiện ----------
+  // ---------- khoá mã PIN cho phần sửa quy tắc ----------
+  // pin-config.js chưa có mã thì không khoá. Mở khoá giữ tới khi bấm Khoá lại hoặc đóng trang.
+  const UNLOCK_KEY = 'nhan-cap-phat.unlocked';
+  const pinCfg = () => window.PIN_CONFIG;
+  const pinOn = () => !!(window.PinLock && PinLock.isSet(pinCfg()));
+  const isUnlocked = () => !pinOn() || sessionStorage.getItem(UNLOCK_KEY) === pinCfg().hash.slice(0, 16);
+  let pinAfter = null, pinFails = 0, pinWaitUntil = 0;
+
+  function renderLock() {
+    const on = pinOn(), open = isUnlocked();
+    const b = $('#btn-lock');
+    b.hidden = !on || !open;
+    b.classList.toggle('is-open', open);
+    b.innerHTML = '<i class="ph ph-lock-simple-open"></i>Đang mở khoá, bấm để khoá lại';
+    $('#rules-edit-ico').hidden = !on || open;
+    $('#btn-rules-edit').title = on && !open ? 'Cần mã PIN để sửa' : '';
+    document.querySelectorAll('[data-rollback], #hist-import').forEach((x) => { x.title = on && !open ? 'Cần mã PIN' : ''; });
+  }
+  // Chạy fn nếu đã mở khoá, chưa thì hỏi mã PIN trước
+  function requireOwner(fn) {
+    if (isUnlocked()) return fn();
+    pinAfter = fn;
+    $('#pin-input').value = '';
+    $('#pin-err').textContent = '';
+    $('#pin-dlg').showModal();
+  }
+  async function submitPin(e) {
+    e.preventDefault();
+    const left = Math.ceil((pinWaitUntil - Date.now()) / 1000);
+    if (left > 0) { $('#pin-err').textContent = `Sai quá nhiều lần, thử lại sau ${left} giây.`; return; }
+    $('#pin-ok').disabled = true;
+    const ok = await PinLock.verify($('#pin-input').value, pinCfg());
+    $('#pin-ok').disabled = false;
+    if (!ok) {
+      pinFails++;
+      if (pinFails >= 5) { pinWaitUntil = Date.now() + 30000; pinFails = 0; }
+      $('#pin-err').textContent = pinWaitUntil > Date.now() ? 'Sai quá nhiều lần, thử lại sau 30 giây.' : 'Mã PIN chưa đúng.';
+      $('#pin-input').select();
+      return;
+    }
+    pinFails = 0;
+    sessionStorage.setItem(UNLOCK_KEY, pinCfg().hash.slice(0, 16));
+    $('#pin-dlg').close();
+    renderLock();
+    const fn = pinAfter; pinAfter = null;
+    if (fn) fn();
+  }
+
   // ---------- giao diện sáng/tối ----------
   // Chưa chọn thì theo cài đặt của máy; bấm nút để đổi và nhớ lựa chọn.
   function setupTheme() {
@@ -879,8 +927,11 @@
 
     // quy tắc xử lý
     renderRulesView();
-    $('#btn-rules-edit').addEventListener('click', openRulesEdit);
-    $('#btn-rules-hist').addEventListener('click', () => { renderHistory(); $('#hist-dlg').showModal(); });
+    $('#btn-rules-edit').addEventListener('click', () => requireOwner(openRulesEdit));
+    $('#btn-lock').addEventListener('click', () => { sessionStorage.removeItem(UNLOCK_KEY); renderLock(); toast('Đã khoá phần sửa quy tắc.'); });
+    $('#pin-form').addEventListener('submit', (e) => { if (e.submitter && e.submitter.value === 'close') { pinAfter = null; return; } submitPin(e); });
+    $('#pin-dlg').addEventListener('cancel', () => { pinAfter = null; }); // Esc
+    $('#btn-rules-hist').addEventListener('click', () => { renderHistory(); renderLock(); $('#hist-dlg').showModal(); });
     $('#re-add-kho').addEventListener('click', () => {
       $('#re-kho').insertAdjacentHTML('beforeend', khoRowHTML({ code: '', nguoiTH: '', qty: 'int' }));
       $('#re-kho').lastElementChild.querySelector('input').focus();
@@ -911,9 +962,9 @@
     $('#rules-form').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
     $('#re-default').addEventListener('click', () => fillRulesForm(Rules.normalizeRules(Rules.DEFAULT_RULES)));
     $('#re-save').addEventListener('click', saveRulesEdit);
-    $('#hist-list').addEventListener('click', (e) => { const b = e.target.closest('[data-rollback]'); if (b) doRollback(Number(b.dataset.rollback)); });
+    $('#hist-list').addEventListener('click', (e) => { const b = e.target.closest('[data-rollback]'); if (b) requireOwner(() => doRollback(Number(b.dataset.rollback))); });
     $('#hist-export').addEventListener('click', exportHistory);
-    $('#hist-import').addEventListener('click', () => $('#hist-file').click());
+    $('#hist-import').addEventListener('click', () => requireOwner(() => $('#hist-file').click()));
     $('#hist-file').addEventListener('change', (e) => { importHistory(e.target.files[0]); e.target.value = ''; });
 
     $('#btn-warn-types').addEventListener('click', openWarnTypes);
@@ -952,4 +1003,5 @@
   bind();
   setupInstall();
   setupTheme();
+  renderLock();
 })();

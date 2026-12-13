@@ -16,6 +16,11 @@ Không cần cài đặt. File Excel chỉ được đọc trong trình duyệt 
    - **Cài đặt nhãn** → *Tên nhãn*: đổi dòng tiêu đề `NHÃN CẤP PHÁT` để dùng cho loại nhãn khác.
 4. **Xuất Word**: tải file `.docx`. **In nhãn**: in thẳng từ trình duyệt.
 
+## Khoá sửa quy tắc bằng mã PIN
+Sửa quy tắc, quay về bản cũ và nhập lịch sử cần mã PIN. Nhập đúng thì mở khoá tới khi bấm *Khoá lại* hoặc đóng trang; sai 5 lần thì chờ 30 giây.
+- Đặt hoặc đổi mã PIN: chạy `node tools/set-pin.js`, rồi đưa file `pin-config.js` lên GitHub. File này chỉ chứa dấu vân tay (PBKDF2) của mã PIN, không chứa mã.
+- Đây là khoá chống sửa nhầm, không phải bảo mật tuyệt đối: app chạy hoàn toàn trên trình duyệt nên người rành kỹ thuật vẫn vượt qua được trên máy của họ (và chỉ ảnh hưởng máy họ).
+
 ## Cài app lên máy tính
 Bấm **Cài app** trên thanh đầu trang (dùng Chrome hoặc Edge). App mở trong cửa sổ riêng, có biểu tượng trên Desktop và menu Start, và **dùng được cả khi không có mạng** sau lần mở đầu tiên. Có bản mới thì app tự cập nhật khi mở lúc có mạng.
 - Sau khi cài, chuột phải file `.xls`/`.xlsx` → *Mở bằng* → *LabelGenerator* để mở thẳng file trong app.

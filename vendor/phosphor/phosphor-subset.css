@@ -114,3 +114,9 @@
 .ph.ph-download-simple:before {
   content: "\e20c";
 }
+.ph.ph-lock-simple:before {
+  content: "\e308";
+}
+.ph.ph-lock-simple-open:before {
+  content: "\e30a";
+}

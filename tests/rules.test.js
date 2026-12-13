@@ -228,5 +228,20 @@ test('Sắp xếp: lô, rồi Tên SP theo thứ tự xuất hiện, rồi ngày
   assert.deepStrictEqual(s, ['PX-0001', 'PX-0006', 'PX-0004', 'PX-0002', 'PX-0007', 'PX-0005', 'PX-0003']);
 });
 
-console.log(failed ? `\n${failed} kiểm tra lỗi` : '\nTất cả kiểm tra đạt');
-process.exit(failed ? 1 : 0);
+// Mã PIN: kiểm tra bất đồng bộ (Web Crypto), chạy sau các kiểm tra trên
+(async () => {
+  const PinLock = require('../pin-lock.js');
+  try {
+    const cfg = await PinLock.make('ma-thu-246810', 1000);
+    assert.ok(PinLock.isSet(cfg) && !JSON.stringify(cfg).includes('ma-thu-246810'), 'không lưu mã PIN');
+    assert.strictEqual(await PinLock.verify('ma-thu-246810', cfg), true);
+    assert.strictEqual(await PinLock.verify('ma-thu-246811', cfg), false);
+    assert.strictEqual(await PinLock.verify('', cfg), false);
+    assert.strictEqual(await PinLock.verify('ma-thu-246810', null), false);
+    const cfg2 = await PinLock.make('ma-thu-246810', 1000);
+    assert.notStrictEqual(cfg2.hash, cfg.hash, 'mỗi lần đặt có muối khác');
+    console.log('  ✓ Mã PIN: đúng mở, sai không mở, không lưu mã');
+  } catch (e) { failed++; console.log('  ✗ Mã PIN: ' + e.message); }
+  console.log(failed ? `\n${failed} kiểm tra lỗi` : '\nTất cả kiểm tra đạt');
+  process.exit(failed ? 1 : 0);
+})();
