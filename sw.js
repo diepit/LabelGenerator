@@ -21,7 +21,8 @@ const PLAIN = [
 ].concat(['vietnamese', 'latin'].flatMap((s) => [400, 500, 600, 700].map((w) => `vendor/fonts/be-vietnam-pro-${s}-${w}-normal.woff2`)));
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(VERSIONED.map((f) => f + q).concat(PLAIN))));
+  // cache: 'reload' để không lấy nhầm bản cũ trong bộ nhớ đệm HTTP của trình duyệt
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(VERSIONED.map((f) => f + q).concat(PLAIN).map((u) => new Request(u, { cache: 'reload' })))));
   self.skipWaiting();
 });
 

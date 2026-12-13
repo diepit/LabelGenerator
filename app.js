@@ -192,6 +192,7 @@
       $('#file-meta').textContent = `Sheet "${res.sheetName}", ${res.records.length.toLocaleString('vi-VN')} dòng dữ liệu` +
         (res.layout.missing.length ? `. Không thấy tiêu đề: ${res.layout.missing.join(', ')} (dùng vị trí cột mặc định)` : '');
       $('#file-info').textContent = '';
+      $('#f-kho').value = '';
       buildKhoFilter();
       buildSpFilters();
       $('#work').hidden = false;
@@ -213,11 +214,19 @@
     else $('#file-info').innerHTML = `<span class="err">${esc(msg)}</span>`;
   }
 
+  // Kho: một hàng nút bấm, mỗi nút có số dòng; giá trị đang chọn nằm ở #f-kho (ẩn)
   function buildKhoFilter() {
     const counts = {};
     state.records.forEach((r) => { counts[r._kho] = (counts[r._kho] || 0) + 1; });
-    $('#f-kho').innerHTML = '<option value="">Tất cả kho</option>' +
-      Object.keys(counts).sort().map((k) => `<option value="${esc(k)}">${esc(k)} (${counts[k]})</option>`).join('');
+    state.khoCounts = counts;
+    if (!counts[$('#f-kho').value]) $('#f-kho').value = '';
+    renderKhoSeg();
+  }
+  function renderKhoSeg() {
+    const cur = $('#f-kho').value, counts = state.khoCounts || {};
+    const btn = (v, label, n) => `<button type="button" data-kho="${esc(v)}" aria-pressed="${cur === v}">${esc(label)}<small>${n.toLocaleString('vi-VN')}</small></button>`;
+    $('#kho-seg').innerHTML = btn('', 'Tất cả', state.records.length) +
+      Object.keys(counts).sort().map((k) => btn(k, k || '(trống)', counts[k])).join('');
   }
 
   // Danh sách gợi ý cho ô Số lô SP / Tên SP
@@ -254,9 +263,40 @@
       (!fSp || r._sp.includes(fSp)) &&
       (!q || r._hay.includes(q)));
     $('.table-wrap').scrollTop = 0;
+    renderKhoSeg();
+    renderFilterResult();
     renderGrid();
     renderSummary();
     if (!$('#tab-preview').hidden) renderPreview();
+  }
+
+  // Dòng kết quả dưới bộ lọc: đang hiện bao nhiêu dòng, lọc theo gì; nhãn nút chọn đổi theo
+  function renderFilterResult() {
+    const total = state.records.length, shown = state.filtered.length;
+    const parts = [];
+    const v = (id) => $(id).value.trim();
+    if (v('#f-lot')) parts.push(`lô “${esc(v('#f-lot'))}”`);
+    if (v('#f-sp')) parts.push(`tên SP “${esc(v('#f-sp'))}”`);
+    if (v('#q')) parts.push(`“${esc(v('#q'))}”`);
+    if ($('#f-kho').value) parts.push(`kho ${esc($('#f-kho').value)}`);
+    if ($('#f-warn').checked) parts.push('có cảnh báo');
+    const on = parts.length > 0;
+    const n = (x) => x.toLocaleString('vi-VN');
+    $('#filter-result').innerHTML = !on
+      ? `<b>${n(total)}</b> dòng, chưa lọc`
+      : shown
+        ? `Đang hiện <b class="on">${n(shown)}</b> / ${n(total)} dòng, lọc theo ${parts.join(', ')}`
+        : `Không có dòng nào khớp ${parts.join(', ')}`;
+    $('#btn-clear-filter').hidden = !on;
+    $('#sel-all span').textContent = on ? `Chọn in ${n(shown)} dòng này` : 'Chọn in tất cả';
+    $('#sel-none span').textContent = on ? `Bỏ chọn ${n(shown)} dòng này` : 'Bỏ chọn tất cả';
+    $('#sel-all').disabled = $('#sel-none').disabled = !shown;
+  }
+
+  function clearFilters() {
+    ['#f-lot', '#f-sp', '#q', '#f-kho'].forEach((id) => { $(id).value = ''; });
+    $('#f-warn').checked = false;
+    applyFilter();
   }
 
   function renderSummary() {
@@ -264,10 +304,9 @@
     const edited = state.records.filter(isEdited).length;
     const sel = state.selected.size;
     const pages = Math.ceil(sel / state.settings.perPage);
-    const shown = state.filtered.length;
     const warnOn = $('#f-warn').checked;
     $('#summary').innerHTML =
-      `<div class="stat"><b>${total.toLocaleString('vi-VN')}</b><span>${shown !== total ? 'dòng, đang lọc ' + shown.toLocaleString('vi-VN') : 'dòng'}</span></div>` +
+      `<div class="stat"><b>${total.toLocaleString('vi-VN')}</b><span>dòng trong file</span></div>` +
       `<div class="stat"><b>${state.stats.lots}</b><span>số lô SP</span></div>` +
       `<button type="button" class="stat${state.stats.warn ? ' is-warn' : ''}${warnOn ? ' is-on' : ''}" id="stat-warn" title="${esc('Bấm để lọc. Đang báo: ' + (warnTypesText() || 'không loại nào'))}"><b>${state.stats.warn}</b><span>dòng có cảnh báo</span></button>` +
       `<div class="stat"><b>${edited}</b><span>dòng đã sửa tay</span></div>` +
@@ -545,9 +584,9 @@
       state.stats = { warn: countWarn(), lots: new Set(state.records.map((r) => r.label.soLoSP).filter(Boolean)).size };
       // giữ nguyên bộ lọc đang dùng
       const keep = ['#f-kho', '#f-lot', '#f-sp'].map((id) => [id, $(id).value]);
-      buildKhoFilter(); buildSpFilters();
+      buildSpFilters(); buildKhoFilter();
       keep.forEach(([id, v]) => { $(id).value = v; });
-      if ($('#f-kho').value !== keep[0][1]) $('#f-kho').value = '';
+      if (!state.khoCounts[$('#f-kho').value]) $('#f-kho').value = '';
       applyFilter();
       return changed;
     } finally { loader.hide(); }
@@ -698,6 +737,32 @@
   }
 
   // ---------- sự kiện ----------
+  // ---------- giao diện sáng/tối ----------
+  // Chưa chọn thì theo cài đặt của máy; bấm nút để đổi và nhớ lựa chọn.
+  function setupTheme() {
+    const KEY = 'nhan-cap-phat.theme';
+    const root = document.documentElement;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches;
+    const paint = () => {
+      const dark = isDark();
+      const b = $('#btn-theme');
+      b.querySelector('.ph').className = 'ph ' + (dark ? 'ph-sun' : 'ph-moon');
+      b.title = dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+      b.setAttribute('aria-pressed', String(dark));
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = dark ? '#181c1e' : '#0e6b5c';
+    };
+    $('#btn-theme').addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem(KEY, next); } catch (e) { /* bộ nhớ bị chặn thì chỉ đổi trong lần mở này */ }
+      paint();
+    });
+    mq.addEventListener('change', paint);
+    paint();
+  }
+
   // ---------- cài app desktop (PWA) ----------
   function setupInstall() {
     const btn = $('#btn-install');
@@ -748,7 +813,17 @@
 
     let qTimer;
     ['#q', '#f-lot', '#f-sp'].forEach((id) => $(id).addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(applyFilter, 150); }));
-    $('#f-kho').addEventListener('change', applyFilter);
+    $('#kho-seg').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-kho]');
+      if (!b) return;
+      $('#f-kho').value = b.dataset.kho;
+      applyFilter();
+    });
+    $('#btn-clear-filter').addEventListener('click', clearFilters);
+    // Esc trong ô tìm: xoá ô đó
+    ['#q', '#f-lot', '#f-sp'].forEach((id) => $(id).addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && e.target.value) { e.preventDefault(); e.target.value = ''; applyFilter(); }
+    }));
     $('#f-warn').addEventListener('change', applyFilter);
 
     const setFiltered = (on) => {
@@ -876,4 +951,5 @@
 
   bind();
   setupInstall();
+  setupTheme();
 })();

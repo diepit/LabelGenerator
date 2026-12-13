@@ -102,3 +102,15 @@
 .ph.ph-square-half:before {
   content: "\e462";
 }
+.ph.ph-sun:before {
+  content: "\e472";
+}
+.ph.ph-moon:before {
+  content: "\e330";
+}
+.ph.ph-circle-half:before {
+  content: "\e18c";
+}
+.ph.ph-download-simple:before {
+  content: "\e20c";
+}
