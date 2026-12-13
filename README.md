@@ -16,6 +16,12 @@ Không cần cài đặt. File Excel chỉ được đọc trong trình duyệt 
    - **Cài đặt nhãn** → *Tên nhãn*: đổi dòng tiêu đề `NHÃN CẤP PHÁT` để dùng cho loại nhãn khác.
 4. **Xuất Word**: tải file `.docx`. **In nhãn**: in thẳng từ trình duyệt.
 
+## Cài app lên máy tính
+Bấm **Cài app** trên thanh đầu trang (dùng Chrome hoặc Edge). App mở trong cửa sổ riêng, có biểu tượng trên Desktop và menu Start, và **dùng được cả khi không có mạng** sau lần mở đầu tiên. Có bản mới thì app tự cập nhật khi mở lúc có mạng.
+- Sau khi cài, chuột phải file `.xls`/`.xlsx` → *Mở bằng* → *LabelGenerator* để mở thẳng file trong app.
+- App cài và trang web trong cùng trình duyệt dùng chung cài đặt và lịch sử quy tắc.
+- Gỡ app: mở app → menu `⋮` → *Gỡ cài đặt LabelGenerator*.
+
 ## In bằng máy Godex
 - Mặc định mỗi trang có 4 nhãn. Trang rộng 72 mm, cao 4 × (72 + 3) mm. Chỉnh trong **Cài đặt nhãn** cho khớp cuộn giấy (khoảng hở, số nhãn/trang).
 - Driver Godex: khổ giấy 72 × 72 mm, loại giấy *Label with gaps* (khoảng hở 3 mm).

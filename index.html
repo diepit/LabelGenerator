@@ -4,11 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LabelGenerator by Vanh</title>
-  <meta name="app-version" content="2026.12.13-11">
+  <meta name="app-version" content="2026.12.13-12">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0e6b5c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="preload" href="vendor/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="vendor/phosphor/phosphor-subset.css?v=2026.12.13-11">
-  <link rel="stylesheet" href="styles.css?v=2026.12.13-11">
+  <link rel="stylesheet" href="vendor/phosphor/phosphor-subset.css?v=2026.12.13-12">
+  <link rel="stylesheet" href="styles.css?v=2026.12.13-12">
   <style id="print-page-style"></style>
 </head>
 <body>
@@ -21,6 +25,7 @@
       </span>
     </div>
     <div class="actions">
+      <button id="btn-install" class="btn ghost" type="button" hidden title="Cài LabelGenerator thành app trên máy tính"><i class="ph ph-check-square-offset"></i><span class="lbl">Cài app</span></button>
       <button id="btn-settings" class="btn ghost" type="button" title="Cài đặt nhãn"><i class="ph ph-gear-six"></i><span class="lbl">Cài đặt nhãn</span></button>
       <button id="btn-docx" class="btn" type="button" disabled title="Xuất Word"><i class="ph ph-microsoft-word-logo"></i><span class="lbl">Xuất Word</span></button>
       <button id="btn-print" class="btn primary" type="button" disabled title="In nhãn"><i class="ph ph-printer"></i><span class="lbl">In nhãn</span></button>
@@ -293,6 +298,33 @@
     </form>
   </dialog>
 
+  <!-- Hướng dẫn cài app khi trình duyệt không tự hiện hộp cài -->
+  <dialog id="install-dlg" class="dlg" aria-labelledby="install-title">
+    <form method="dialog">
+      <div class="dlg-head">
+        <div>
+          <h2 id="install-title">Cài app lên máy tính</h2>
+          <p>App mở trong cửa sổ riêng, có biểu tượng trên Desktop và thanh Taskbar, dùng được cả khi không có mạng.</p>
+        </div>
+        <button class="btn ghost icon" value="close" aria-label="Đóng"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="dlg-body install-help">
+        <p id="install-why" class="callout-text"></p>
+        <h3>Chrome hoặc Edge (khuyên dùng)</h3>
+        <ol>
+          <li>Mở trang này bằng Chrome hoặc Microsoft Edge.</li>
+          <li>Bấm biểu tượng cài đặt ở cuối thanh địa chỉ, hoặc mở menu <b>⋮</b> (Chrome) / <b>…</b> (Edge).</li>
+          <li>Chọn <b>Cài đặt LabelGenerator</b> (Chrome: <i>Truyền, lưu và chia sẻ</i> rồi <i>Cài đặt trang dưới dạng ứng dụng</i>; Edge: <i>Ứng dụng</i> rồi <i>Cài đặt trang web này dưới dạng ứng dụng</i>).</li>
+        </ol>
+        <h3>Safari trên Mac</h3>
+        <ol><li>Menu <b>Tệp</b> rồi <b>Thêm vào Dock</b>.</li></ol>
+        <h3>Firefox</h3>
+        <p>Firefox chưa hỗ trợ cài app. Dùng Chrome hoặc Edge để cài.</p>
+      </div>
+      <div class="dlg-actions"><span class="grow"></span><button class="btn primary" value="close">Đã hiểu</button></div>
+    </form>
+  </dialog>
+
   <!-- Chọn loại cảnh báo -->
   <dialog id="warn-dlg" class="dlg" aria-labelledby="warn-title">
     <form method="dialog" id="warn-form">
@@ -359,12 +391,12 @@
   <div id="print-area" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="vendor/xlsx.full.min.js?v=2026.12.13-11"></script>
-  <script src="vendor/docx.umd.js?v=2026.12.13-11"></script>
-  <script src="rules.js?v=2026.12.13-11"></script>
-  <script src="rules-history.js?v=2026.12.13-11"></script>
-  <script src="excel-reader.js?v=2026.12.13-11"></script>
-  <script src="label.js?v=2026.12.13-11"></script>
-  <script src="app.js?v=2026.12.13-11"></script>
+  <script src="vendor/xlsx.full.min.js?v=2026.12.13-12"></script>
+  <script src="vendor/docx.umd.js?v=2026.12.13-12"></script>
+  <script src="rules.js?v=2026.12.13-12"></script>
+  <script src="rules-history.js?v=2026.12.13-12"></script>
+  <script src="excel-reader.js?v=2026.12.13-12"></script>
+  <script src="label.js?v=2026.12.13-12"></script>
+  <script src="app.js?v=2026.12.13-12"></script>
 </body>
 </html>

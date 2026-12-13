@@ -698,6 +698,39 @@
   }
 
   // ---------- sự kiện ----------
+  // ---------- cài app desktop (PWA) ----------
+  function setupInstall() {
+    const btn = $('#btn-install');
+    const installed = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    let deferred = null;
+
+    // lưu sẵn file app để mở được khi không có mạng (cần chạy qua http/https)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js?v=' + encodeURIComponent(APP_VERSION)).catch(() => { /* không cài được thì web vẫn chạy bình thường */ });
+    }
+    // mở file Excel bằng app đã cài (chuột phải file → Mở bằng LabelGenerator)
+    if ('launchQueue' in window) {
+      window.launchQueue.setConsumer(async (p) => { if (p.files && p.files.length) handleFile(await p.files[0].getFile()); });
+    }
+
+    btn.hidden = installed() || location.protocol === 'file:';
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
+    window.addEventListener('appinstalled', () => { deferred = null; btn.hidden = true; toast('Đã cài app. Mở LabelGenerator từ Desktop hoặc menu Start.', 5000); });
+    btn.addEventListener('click', async () => {
+      if (deferred) {
+        deferred.prompt();
+        const { outcome } = await deferred.userChoice;
+        deferred = null;
+        if (outcome === 'accepted') btn.hidden = true;
+        return;
+      }
+      $('#install-why').textContent = /firefox/i.test(navigator.userAgent)
+        ? 'Firefox chưa hỗ trợ cài app. Hãy mở trang này bằng Chrome hoặc Edge.'
+        : 'Trình duyệt chưa hiện hộp cài tự động (có thể app đã được cài, hoặc trang vừa mở). Làm theo hướng dẫn dưới đây.';
+      $('#install-dlg').showModal();
+    });
+  }
+
   function bind() {
     const drop = $('#drop');
     $('#btn-pick').addEventListener('click', (e) => { e.stopPropagation(); $('#file').click(); });
@@ -842,4 +875,5 @@
   }
 
   bind();
+  setupInstall();
 })();
