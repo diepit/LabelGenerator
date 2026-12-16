@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LabelGenerator by Vanh</title>
-  <meta name="app-version" content="2026.12.16-2">
+  <meta name="app-version" content="2026.12.16-3">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#0e6b5c">
   <script>try{var t=localStorage.getItem('nhan-cap-phat.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
@@ -12,8 +12,8 @@
   <link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="preload" href="vendor/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="vendor/phosphor/phosphor-subset.css?v=2026.12.16-2">
-  <link rel="stylesheet" href="styles.css?v=2026.12.16-2">
+  <link rel="stylesheet" href="vendor/phosphor/phosphor-subset.css?v=2026.12.16-3">
+  <link rel="stylesheet" href="styles.css?v=2026.12.16-3">
   <style id="print-page-style"></style>
 </head>
 <body>
@@ -421,6 +421,8 @@
           <label>Cao nhãn (mm)<input name="labelH" type="number" step="0.5" min="20" max="200"></label>
           <label>Lề từ mép nhãn tới khung (mm)<input name="inset" type="number" step="0.5" min="0" max="10"></label>
           <label>Cỡ chữ tối đa (%)<input name="fontMax" type="number" step="5" min="50" max="120"></label>
+          <label>Dịch nhãn xuống (mm)<input name="offsetY" type="number" step="0.5" min="-25" max="25"><small>Máy in lệch lên làm mất dòng đầu: nhập số dương. Lệch xuống: số âm.</small></label>
+          <div class="cal-cta"><button class="btn small" id="btn-calibrate" type="button"><i class="ph ph-printer"></i>In trang căn chỉnh</button><small>In 1 tem có thước mm để đo máy lệch bao nhiêu.</small></div>
           <label class="full">Tên công ty<input name="company" type="text"></label>
           <label class="full">Tên nhãn<input name="title" type="text" placeholder="vd. NHÃN CẤP PHÁT"></label>
         </div>
@@ -448,14 +450,14 @@
   <div id="print-area" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="vendor/xlsx.full.min.js?v=2026.12.16-2"></script>
-  <script src="vendor/docx.umd.js?v=2026.12.16-2"></script>
-  <script src="rules.js?v=2026.12.16-2"></script>
-  <script src="rules-history.js?v=2026.12.16-2"></script>
-  <script src="pin-lock.js?v=2026.12.16-2"></script>
-  <script src="pin-config.js?v=2026.12.16-2"></script>
-  <script src="excel-reader.js?v=2026.12.16-2"></script>
-  <script src="label.js?v=2026.12.16-2"></script>
-  <script src="app.js?v=2026.12.16-2"></script>
+  <script src="vendor/xlsx.full.min.js?v=2026.12.16-3"></script>
+  <script src="vendor/docx.umd.js?v=2026.12.16-3"></script>
+  <script src="rules.js?v=2026.12.16-3"></script>
+  <script src="rules-history.js?v=2026.12.16-3"></script>
+  <script src="pin-lock.js?v=2026.12.16-3"></script>
+  <script src="pin-config.js?v=2026.12.16-3"></script>
+  <script src="excel-reader.js?v=2026.12.16-3"></script>
+  <script src="label.js?v=2026.12.16-3"></script>
+  <script src="app.js?v=2026.12.16-3"></script>
 </body>
 </html>

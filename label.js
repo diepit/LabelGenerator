@@ -14,6 +14,7 @@
     labelW: 72,       // mm
     labelH: 72,       // mm
     inset: 3,         // mm, lề từ mép nhãn tới khung (chừa lề an toàn cho máy in cuộn)
+    offsetY: 0,       // mm, dịch cả nhãn xuống (+) hoặc lên (-) để bù máy in lệch; khung thu lại cho vừa
     fontMax: 85,      // %, cỡ chữ tối đa so với cỡ gốc; app tự thu nhỏ thêm nếu chữ dài
     company: 'CÔNG TY CỔ PHẦN MỸ PHẨM THIÊN NHIÊN SONG AN',
     title: 'NHÃN CẤP PHÁT',
@@ -106,7 +107,7 @@
   const FIELD_KEYS = ROWS.flat().map((f) => f.k);
   function computeLayout(label, settings) {
     const s = Object.assign({}, DEFAULT_SETTINGS, settings);
-    const key = [s.labelW, s.labelH, s.inset, s.fontMax, s.company, s.title].concat(FIELD_KEYS.map((k) => label[k] || '')).join('\u0001');
+    const key = [s.labelW, s.labelH, s.inset, s.offsetY, s.fontMax, s.company, s.title].concat(FIELD_KEYS.map((k) => label[k] || '')).join('\u0001');
     let hit = layoutCache.get(key);
     if (!hit) {
       hit = computeLayoutRaw(label, s);
@@ -118,7 +119,7 @@
 
   function computeLayoutRaw(label, s) {
     const boxW = s.labelW - 2 * s.inset;
-    const boxH = s.labelH - 2 * s.inset;
+    const boxH = s.labelH - 2 * s.inset - Math.abs(Number(s.offsetY) || 0);
     const leftW = boxW * LEFT_RATIO, rightW = boxW - leftW;
     const avail = boxH - 4 * BORDER; // khung ngoài + 2 đường kẻ ngang
 
@@ -147,6 +148,10 @@
     return { s, boxW, boxH, leftW, rightW, z: chosen.z, scale: chosen.scale, companyH: chosen.companyH, titleH: chosen.titleH, bodyH, overflow };
   }
 
+  // lề trên / dưới có tính phần dịch nhãn
+  const padTop = (s) => s.inset + Math.max(0, Number(s.offsetY) || 0);
+  const padBottom = (s) => s.inset + Math.max(0, -(Number(s.offsetY) || 0));
+
   // ---------- HTML ----------
   const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -165,7 +170,7 @@
       rows += `<tr style="height:${L.bodyH[i].toFixed(2)}mm">` +
         cellHTML(a, label, a.small ? z.ncc : z.body) + cellHTML(b, label, b.small ? z.ncc : z.body) + '</tr>';
     });
-    return `<div class="nhan${L.overflow ? ' nhan-tran' : ''}" style="width:${s.labelW}mm;height:${s.labelH}mm;padding:${s.inset}mm">` +
+    return `<div class="nhan${L.overflow ? ' nhan-tran' : ''}" style="width:${s.labelW}mm;height:${s.labelH}mm;padding:${padTop(s)}mm ${s.inset}mm ${padBottom(s)}mm">` +
       `<table class="nhan-khung" style="width:${L.boxW}mm;height:${L.boxH}mm">` +
       `<colgroup><col style="width:${L.leftW.toFixed(2)}mm"><col style="width:${L.rightW.toFixed(2)}mm"></colgroup>` +
       `<tr class="nhan-dau" style="height:${L.companyH.toFixed(2)}mm"><th colspan="2" style="font-size:${z.company}pt;line-height:${(z.company * LINE).toFixed(2)}pt">${esc(s.company)}</th></tr>` +
@@ -251,7 +256,7 @@
             height: { value: tw(s.labelH - TAIL), rule: HeightRule.EXACT },
             cantSplit: true,
             children: [new TableCell({
-              margins: { top: tw(s.inset), bottom: 0, left: tw(s.inset), right: tw(s.inset), marginUnitType: WidthType.DXA },
+              margins: { top: tw(padTop(s)), bottom: 0, left: tw(s.inset), right: tw(s.inset), marginUnitType: WidthType.DXA },
               children: [labelTable(label), endPara()],
             })],
           })],

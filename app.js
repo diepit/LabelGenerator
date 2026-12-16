@@ -480,6 +480,23 @@
     else openPrintHelp();
   }
 
+  // Trang căn chỉnh: thước mm từ mép trên trang, để đo máy in lệch bao nhiêu
+  async function printCalibration() {
+    const s = state.settings;
+    $('#settings').close();
+    $('#print-page-style').textContent = `@page { size: ${s.labelW}mm ${s.labelH}mm; margin: 0; }`;
+    let marks = '';
+    for (let y = 0; y <= s.labelH - 4; y += 2) {
+      const major = y % 10 === 0;
+      marks += `<div class="cal-tick${major ? ' major' : ''}" style="top:${y}mm"></div>` +
+        (major ? `<div class="cal-num" style="top:${y}mm">${y}</div><div class="cal-num r" style="top:${y}mm">${y}</div>` : '');
+    }
+    $('#print-area').innerHTML = `<div class="print-page cal-page" style="width:${s.labelW}mm;height:${s.labelH - 0.5}mm">${marks}` +
+      `<div class="cal-text">TRANG CĂN CHỈNH<br>Số nằm sát mép trên tem = số mm máy in lệch lên</div></div>`;
+    await nextPaint();
+    openPrintHelp();
+  }
+
   // Hộp nhắc cài đặt hộp thoại in: trang web không tự tắt được dòng ngày giờ / đường link / số trang
   const PRINT_HELP_KEY = 'nhan-cap-phat.printHelp';
   function openPrintHelp(onlyShow) {
@@ -501,6 +518,7 @@
     const f = $('#settings-form');
     const s = Object.assign({}, state.settings);
     for (const k of ['labelW', 'labelH', 'inset']) s[k] = Math.max(0, Number(f.elements[k].value) || Label.DEFAULT_SETTINGS[k]);
+    s.offsetY = Math.min(25, Math.max(-25, Math.round((Number(f.elements.offsetY.value) || 0) * 2) / 2));
     s.fontMax = Math.min(120, Math.max(50, Math.round(Number(f.elements.fontMax.value) || Label.DEFAULT_SETTINGS.fontMax)));
     s.title = f.elements.title.value.trim() || Label.DEFAULT_SETTINGS.title;
     s.company = f.elements.company.value.trim() || Label.DEFAULT_SETTINGS.company;
@@ -1005,6 +1023,7 @@
       else if ($('#print-area').innerHTML && $('#print-help').returnValue !== 'print') $('#print-area').innerHTML = '';
     });
     $('#btn-print-help').addEventListener('click', () => { $('#settings').close(); openPrintHelp(true); });
+    $('#btn-calibrate').addEventListener('click', printCalibration);
 
     // khởi động Worker sớm để lần mở file đầu không phải chờ tải thư viện
     getWorker();
