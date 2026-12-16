@@ -13,8 +13,6 @@
   const DEFAULT_SETTINGS = {
     labelW: 72,       // mm
     labelH: 72,       // mm
-    gap: 3,           // mm, khoảng hở giữa 2 nhãn trên cuộn
-    perPage: 4,       // số nhãn trên 1 trang Word
     inset: 2,         // mm, lề từ mép nhãn tới khung
     company: 'CÔNG TY CỔ PHẦN MỸ PHẨM THIÊN NHIÊN SONG AN',
     title: 'NHÃN CẤP PHÁT',
@@ -232,47 +230,37 @@
       });
     }
 
-    // Mỗi trang: 1 bảng ngoài, mỗi nhãn là 1 dòng cao đúng labelH, xen giữa là dòng hở cao đúng gap.
-    // Chiều cao trang = số nhãn × (labelH + gap) → bước nhãn luôn đều, khớp cuộn giấy.
-    const tail = Math.max(s.gap, 1.5); // chỗ cho đoạn văn bắt buộc cuối trang
-    const sections = [];
-    for (let i = 0; i < labels.length; i += s.perPage) {
-      const chunk = labels.slice(i, i + s.perPage);
-      const rows = [];
+    // Mỗi nhãn một trang, trang đúng bằng khổ nhãn (vd. 72×72 mm) cho máy in cuộn Godex.
+    // Word bắt buộc có 1 đoạn văn sau bảng: cho đoạn đó cao 1pt (EXACT) và bớt đúng phần đó
+    // ở dòng chứa nhãn (phần bớt nằm trong lề dưới, khung nhãn không đổi) để không tràn sang trang trắng.
+    const TAIL = 0.5; // mm ≥ 1pt (0,353 mm)
+    const endPara = () => new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: LineRuleType.EXACT }, children: [] });
+    const sections = labels.map((label, i) => {
       if (onProgress) onProgress(i, labels.length);
-      chunk.forEach((label, j) => {
-        if (j > 0 && s.gap > 0) {
-          rows.push(new TableRow({
-            height: { value: tw(s.gap), rule: HeightRule.EXACT },
-            children: [new TableCell({ children: [new Paragraph({ spacing: spacing(1), children: [] })] })],
-          }));
-        }
-        rows.push(new TableRow({
-          height: { value: tw(s.labelH), rule: HeightRule.EXACT },
-          cantSplit: true,
-          children: [new TableCell({
-            margins: { top: tw(s.inset), bottom: 0, left: tw(s.inset), right: tw(s.inset), marginUnitType: WidthType.DXA },
-            children: [labelTable(label), new Paragraph({ spacing: spacing(1), children: [] })],
-          })],
-        }));
-      });
-      const pageH = chunk.length * s.labelH + (chunk.length - 1) * s.gap + tail;
-      sections.push({
+      return {
         properties: {
           page: {
-            size: { width: tw(s.labelW), height: tw(pageH) },
+            size: { width: tw(s.labelW), height: tw(s.labelH) },
             margin: { top: 0, bottom: 0, left: 0, right: 0, header: 0, footer: 0, gutter: 0 },
           },
         },
         children: [new Table({
-          rows, layout: TableLayoutType.FIXED,
+          rows: [new TableRow({
+            height: { value: tw(s.labelH - TAIL), rule: HeightRule.EXACT },
+            cantSplit: true,
+            children: [new TableCell({
+              margins: { top: tw(s.inset), bottom: 0, left: tw(s.inset), right: tw(s.inset), marginUnitType: WidthType.DXA },
+              children: [labelTable(label), endPara()],
+            })],
+          })],
+          layout: TableLayoutType.FIXED,
           width: { size: tw(s.labelW), type: WidthType.DXA },
           columnWidths: [tw(s.labelW)],
           borders: noBorders,
           margins: { top: 0, bottom: 0, left: 0, right: 0, marginUnitType: WidthType.DXA },
-        }), new Paragraph({ spacing: spacing(1), children: [] })],
-      });
-    }
+        }), endPara()],
+      };
+    });
 
     return new Document({
       creator: 'Tạo nhãn cấp phát',
@@ -289,11 +277,5 @@
     });
   }
 
-  /** Chiều cao trang (mm) khi in từ trình duyệt — giống file Word. */
-  function pageHeightMm(count, settings) {
-    const s = Object.assign({}, DEFAULT_SETTINGS, settings);
-    return count * s.labelH + (count - 1) * s.gap + Math.max(s.gap, 1.5);
-  }
-
-  root.Label = { DEFAULT_SETTINGS, ROWS, computeLayout, renderLabelHTML, buildDocx, pageHeightMm };
+  root.Label = { DEFAULT_SETTINGS, ROWS, computeLayout, renderLabelHTML, buildDocx };
 })(typeof self !== 'undefined' ? self : this);

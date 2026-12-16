@@ -28,10 +28,9 @@ Bấm **Cài app** trên thanh đầu trang (dùng Chrome hoặc Edge). App mở
 - Gỡ app: mở app → menu `⋮` → *Gỡ cài đặt LabelGenerator*.
 
 ## In bằng máy Godex
-- Mặc định mỗi trang có 4 nhãn. Trang rộng 72 mm, cao 4 × (72 + 3) mm. Chỉnh trong **Cài đặt nhãn** cho khớp cuộn giấy (khoảng hở, số nhãn/trang).
-- Driver Godex: khổ giấy 72 × 72 mm, loại giấy *Label with gaps* (khoảng hở 3 mm).
+- Mỗi nhãn nằm trên một trang riêng, trang đúng bằng khổ nhãn 72 × 72 mm (đổi khổ trong **Cài đặt nhãn**). Áp dụng cho cả **In nhãn** và **Xuất Word**.
+- Driver Godex: khổ giấy 72 × 72 mm, loại giấy *Label with gaps*; máy tự dò khe giữa các nhãn.
 - In từ trình duyệt: lề **Không có (None)**, tỉ lệ **100%**, tắt *Đầu trang và chân trang*.
-- Nếu máy in vẫn lệch nhãn, đặt *Số nhãn trên 1 trang = 1*.
 
 ## Quy tắc
 Xem tab **Quy tắc xử lý** trong app.

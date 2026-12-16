@@ -436,9 +436,7 @@ body.is-busy { cursor: progress; }
   body > *:not(#print-area) { display: none !important; }
   #print-area { display: block; }
   html, body { background: #fff; margin: 0; }
-  .print-page { overflow: hidden; break-after: page; page: full; }
-  .print-page.last { page: last; }
+  .print-page { overflow: hidden; break-after: page; }
   .print-page:last-child { break-after: auto; }
-  .print-slot { overflow: hidden; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

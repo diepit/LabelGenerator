@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LabelGenerator by Vanh</title>
-  <meta name="app-version" content="2026.12.13-14">
+  <meta name="app-version" content="2026.12.16-1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#0e6b5c">
   <script>try{var t=localStorage.getItem('nhan-cap-phat.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
@@ -12,8 +12,8 @@
   <link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="preload" href="vendor/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="vendor/phosphor/phosphor-subset.css?v=2026.12.13-14">
-  <link rel="stylesheet" href="styles.css?v=2026.12.13-14">
+  <link rel="stylesheet" href="vendor/phosphor/phosphor-subset.css?v=2026.12.16-1">
+  <link rel="stylesheet" href="styles.css?v=2026.12.16-1">
   <style id="print-page-style"></style>
 </head>
 <body>
@@ -393,15 +393,13 @@
         <div class="form">
           <label>Rộng nhãn (mm)<input name="labelW" type="number" step="0.5" min="20" max="200"></label>
           <label>Cao nhãn (mm)<input name="labelH" type="number" step="0.5" min="20" max="200"></label>
-          <label>Khoảng hở giữa 2 nhãn (mm)<input name="gap" type="number" step="0.5" min="0" max="20"></label>
-          <label>Số nhãn trên 1 trang<input name="perPage" type="number" step="1" min="1" max="7"></label>
           <label>Lề từ mép nhãn tới khung (mm)<input name="inset" type="number" step="0.5" min="0" max="10"></label>
           <span></span>
           <label class="full">Tên công ty<input name="company" type="text"></label>
           <label class="full">Tên nhãn<input name="title" type="text" placeholder="vd. NHÃN CẤP PHÁT"></label>
         </div>
         <div class="callout"><i class="ph ph-printer"></i>
-          <p>Trang Word và trang in rộng bằng nhãn, cao bằng số nhãn × (cao nhãn + khoảng hở), nên các nhãn cách đều nhau trên giấy cuộn. Trên driver Godex chọn khổ giấy bằng kích thước nhãn, loại giấy <i>Label with gaps</i>.</p>
+          <p>Mỗi nhãn nằm trên một trang riêng, trang đúng bằng khổ nhãn (rộng × cao ở trên). Trên driver Godex chọn khổ giấy bằng kích thước nhãn, loại giấy <i>Label with gaps</i>; máy tự dò khe giữa các nhãn.</p>
         </div>
       </div>
       <div class="dlg-actions">
@@ -424,14 +422,14 @@
   <div id="print-area" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="vendor/xlsx.full.min.js?v=2026.12.13-14"></script>
-  <script src="vendor/docx.umd.js?v=2026.12.13-14"></script>
-  <script src="rules.js?v=2026.12.13-14"></script>
-  <script src="rules-history.js?v=2026.12.13-14"></script>
-  <script src="pin-lock.js?v=2026.12.13-14"></script>
-  <script src="pin-config.js?v=2026.12.13-14"></script>
-  <script src="excel-reader.js?v=2026.12.13-14"></script>
-  <script src="label.js?v=2026.12.13-14"></script>
-  <script src="app.js?v=2026.12.13-14"></script>
+  <script src="vendor/xlsx.full.min.js?v=2026.12.16-1"></script>
+  <script src="vendor/docx.umd.js?v=2026.12.16-1"></script>
+  <script src="rules.js?v=2026.12.16-1"></script>
+  <script src="rules-history.js?v=2026.12.16-1"></script>
+  <script src="pin-lock.js?v=2026.12.16-1"></script>
+  <script src="pin-config.js?v=2026.12.16-1"></script>
+  <script src="excel-reader.js?v=2026.12.16-1"></script>
+  <script src="label.js?v=2026.12.16-1"></script>
+  <script src="app.js?v=2026.12.16-1"></script>
 </body>
 </html>

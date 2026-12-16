@@ -303,14 +303,13 @@
     const total = state.records.length;
     const edited = state.records.filter(isEdited).length;
     const sel = state.selected.size;
-    const pages = Math.ceil(sel / state.settings.perPage);
     const warnOn = $('#f-warn').checked;
     $('#summary').innerHTML =
       `<div class="stat"><b>${total.toLocaleString('vi-VN')}</b><span>dòng trong file</span></div>` +
       `<div class="stat"><b>${state.stats.lots}</b><span>số lô SP</span></div>` +
       `<button type="button" class="stat${state.stats.warn ? ' is-warn' : ''}${warnOn ? ' is-on' : ''}" id="stat-warn" title="${esc('Bấm để lọc. Đang báo: ' + (warnTypesText() || 'không loại nào'))}"><b>${state.stats.warn}</b><span>dòng có cảnh báo</span></button>` +
       `<div class="stat"><b>${edited}</b><span>dòng đã sửa tay</span></div>` +
-      `<div class="stat is-print"><b>${sel.toLocaleString('vi-VN')}</b><span>nhãn sẽ in, ${pages.toLocaleString('vi-VN')} trang</span></div>`;
+      `<div class="stat is-print"><b>${sel.toLocaleString('vi-VN')}</b><span>nhãn sẽ in, mỗi nhãn 1 trang</span></div>`;
     $('#count-preview').textContent = sel.toLocaleString('vi-VN');
   }
 
@@ -450,25 +449,14 @@
     loader.progress(0);
     await nextPaint();
     try {
-      const pages = [];
-      for (let i = 0; i < recs.length; i += s.perPage) pages.push(recs.slice(i, i + s.perPage));
-      const fullH = Label.pageHeightMm(s.perPage, s);
-      const lastH = Label.pageHeightMm(pages[pages.length - 1].length, s);
-      $('#print-page-style').textContent =
-        `@page full { size: ${s.labelW}mm ${fullH}mm; margin: 0; }\n` +
-        `@page last { size: ${s.labelW}mm ${lastH}mm; margin: 0; }\n` +
-        `@page { size: ${s.labelW}mm ${fullH}mm; margin: 0; }`;
+      // Mỗi nhãn một trang, trang đúng bằng khổ nhãn
+      $('#print-page-style').textContent = `@page { size: ${s.labelW}mm ${s.labelH}mm; margin: 0; }`;
       const parts = [];
-      let done = 0, lastPaint = performance.now();
-      for (let pi = 0; pi < pages.length; pi++) {
-        const p = pages[pi];
-        const isLast = pi === pages.length - 1 && p.length !== s.perPage;
-        parts.push(`<div class="print-page ${isLast ? 'last' : 'full'}" style="width:${s.labelW}mm;height:${isLast ? lastH : fullH}mm">` +
-          p.map((r) => `<div class="print-slot" style="height:${s.labelH}mm;margin-bottom:${s.gap}mm">${Label.renderLabelHTML(labelOf(r), s)}</div>`).join('') +
-          '</div>');
-        done += p.length;
+      let lastPaint = performance.now();
+      for (let i = 0; i < recs.length; i++) {
+        parts.push(`<div class="print-page" style="width:${s.labelW}mm;height:${s.labelH}mm">${Label.renderLabelHTML(labelOf(recs[i]), s)}</div>`);
         if (performance.now() - lastPaint > 60) {
-          loader.progress(Math.round((done / recs.length) * 90), `Đang dựng nhãn ${done.toLocaleString('vi-VN')} / ${recs.length.toLocaleString('vi-VN')}`);
+          loader.progress(Math.round(((i + 1) / recs.length) * 90), `Đang dựng nhãn ${(i + 1).toLocaleString('vi-VN')} / ${recs.length.toLocaleString('vi-VN')}`);
           await nextPaint();
           lastPaint = performance.now();
         }
@@ -494,10 +482,6 @@
     const f = $('#settings-form');
     const s = Object.assign({}, state.settings);
     for (const k of ['labelW', 'labelH', 'inset']) s[k] = Math.max(0, Number(f.elements[k].value) || Label.DEFAULT_SETTINGS[k]);
-    s.gap = Number(f.elements.gap.value) >= 0 ? Number(f.elements.gap.value) : Label.DEFAULT_SETTINGS.gap;
-    s.perPage = Math.min(7, Math.max(1, Math.round(Number(f.elements.perPage.value) || 1)));
-    // Word giới hạn trang cao tối đa ~558 mm
-    while (s.perPage > 1 && Label.pageHeightMm(s.perPage, s) > 555) s.perPage--;
     s.title = f.elements.title.value.trim() || Label.DEFAULT_SETTINGS.title;
     s.company = f.elements.company.value.trim() || Label.DEFAULT_SETTINGS.company;
     return s;
