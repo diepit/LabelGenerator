@@ -30,7 +30,8 @@ Bấm **Cài app** trên thanh đầu trang (dùng Chrome hoặc Edge). App mở
 ## In bằng máy Godex
 - Mỗi nhãn nằm trên một trang riêng, trang đúng bằng khổ nhãn 72 × 72 mm (đổi khổ trong **Cài đặt nhãn**). Áp dụng cho cả **In nhãn** và **Xuất Word**.
 - Driver Godex: khổ giấy 72 × 72 mm, loại giấy *Label with gaps*; máy tự dò khe giữa các nhãn.
-- In từ trình duyệt: lề **Không có (None)**, tỉ lệ **100%**, tắt *Đầu trang và chân trang*.
+- In từ trình duyệt: lề **Không có (None)**, tỉ lệ **100%**, tắt *Đầu trang và chân trang*. Bấm **In nhãn** sẽ hiện hộp nhắc các bước này (tắt được).
+- In bị mất chữ ở mép: trong **Cài đặt nhãn** tăng *Lề từ mép nhãn tới khung* (mặc định 3 mm) hoặc giảm *Cỡ chữ tối đa* (mặc định 85%).
 
 ## Quy tắc
 Xem tab **Quy tắc xử lý** trong app.

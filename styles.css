@@ -291,6 +291,9 @@ code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2)
 .kt-item input { flex: 1; min-width: 0; height: 32px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: var(--r-ctl); background: var(--surface); color: var(--text); font: inherit; }
 .kt-item input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .re-khac { margin-top: 12px; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.ph-off { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13.5px; cursor: pointer; }
+.ph-off input { margin: 0; accent-color: var(--accent); }
 .dlg-sm { width: min(420px, calc(100vw - 32px)); }
 .pin-err { min-height: 20px; margin: 8px 0 0; font-size: 13px; color: var(--danger); }
 #btn-lock.is-open { color: var(--accent); }
@@ -435,7 +438,8 @@ body.is-busy { cursor: progress; }
 @media print {
   body > *:not(#print-area) { display: none !important; }
   #print-area { display: block; }
-  html, body { background: #fff; margin: 0; }
+  html, body { background: #fff; margin: 0; padding: 0; height: auto; }
+  #print-area { margin: 0; padding: 0; }
   .print-page { overflow: hidden; break-after: page; }
   .print-page:last-child { break-after: auto; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

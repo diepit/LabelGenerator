@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LabelGenerator by Vanh</title>
-  <meta name="app-version" content="2026.12.16-1">
+  <meta name="app-version" content="2026.12.16-2">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#0e6b5c">
   <script>try{var t=localStorage.getItem('nhan-cap-phat.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
@@ -12,8 +12,8 @@
   <link rel="icon" href="icons/icon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="preload" href="vendor/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="vendor/phosphor/phosphor-subset.css?v=2026.12.16-1">
-  <link rel="stylesheet" href="styles.css?v=2026.12.16-1">
+  <link rel="stylesheet" href="vendor/phosphor/phosphor-subset.css?v=2026.12.16-2">
+  <link rel="stylesheet" href="styles.css?v=2026.12.16-2">
   <style id="print-page-style"></style>
 </head>
 <body>
@@ -311,6 +311,32 @@
     </form>
   </dialog>
 
+  <!-- Nhắc cài đặt hộp thoại in cho máy Godex -->
+  <dialog id="print-help" class="dlg" aria-labelledby="ph-title">
+    <form method="dialog">
+      <div class="dlg-head">
+        <div>
+          <h2 id="ph-title">Cài đặt khi in trên máy Godex</h2>
+          <p>Trang web không tự tắt được các mục này, bạn chọn một lần trong hộp thoại in; trình duyệt sẽ nhớ cho lần sau.</p>
+        </div>
+        <button class="btn ghost icon" value="cancel" aria-label="Đóng"><i class="ph ph-x"></i></button>
+      </div>
+      <div class="dlg-body install-help">
+        <ol>
+          <li><b>Máy in:</b> chọn máy Godex (không chọn "Lưu dưới dạng PDF").</li>
+          <li>Mở <b>Cài đặt khác</b> (More settings).</li>
+          <li><b>Khổ giấy:</b> <span id="ph-size"></span> (khổ nhãn đã tạo trong driver Godex).</li>
+          <li><b>Lề:</b> chọn <b>Không có</b> (None).</li>
+          <li><b>Tỉ lệ:</b> <b>Mặc định</b> hoặc 100%, không chọn "Vừa với trang".</li>
+          <li><b>Bỏ chọn "Đầu trang và chân trang"</b> (Headers and footers): đây là dòng ngày giờ, đường link và số trang.</li>
+        </ol>
+        <p class="callout-text">Trong driver Godex: loại giấy <i>Label with gaps</i>, khổ đúng bằng nhãn. Nếu bản in vẫn lệch, có thể in bằng file Word (Xuất Word) cũng mỗi nhãn một trang.</p>
+        <label class="ph-off"><input type="checkbox" id="ph-off"> Không hiện lại hướng dẫn này khi bấm In nhãn</label>
+      </div>
+      <div class="dlg-actions"><span class="grow"></span><button class="btn ghost" value="cancel">Đóng</button><button class="btn primary" id="ph-go" value="print"><i class="ph ph-printer"></i>Mở hộp thoại in</button></div>
+    </form>
+  </dialog>
+
   <!-- Nhập mã PIN để sửa quy tắc -->
   <dialog id="pin-dlg" class="dlg dlg-sm" aria-labelledby="pin-title">
     <form method="dialog" id="pin-form">
@@ -394,12 +420,12 @@
           <label>Rộng nhãn (mm)<input name="labelW" type="number" step="0.5" min="20" max="200"></label>
           <label>Cao nhãn (mm)<input name="labelH" type="number" step="0.5" min="20" max="200"></label>
           <label>Lề từ mép nhãn tới khung (mm)<input name="inset" type="number" step="0.5" min="0" max="10"></label>
-          <span></span>
+          <label>Cỡ chữ tối đa (%)<input name="fontMax" type="number" step="5" min="50" max="120"></label>
           <label class="full">Tên công ty<input name="company" type="text"></label>
           <label class="full">Tên nhãn<input name="title" type="text" placeholder="vd. NHÃN CẤP PHÁT"></label>
         </div>
         <div class="callout"><i class="ph ph-printer"></i>
-          <p>Mỗi nhãn nằm trên một trang riêng, trang đúng bằng khổ nhãn (rộng × cao ở trên). Trên driver Godex chọn khổ giấy bằng kích thước nhãn, loại giấy <i>Label with gaps</i>; máy tự dò khe giữa các nhãn.</p>
+          <p>Mỗi nhãn nằm trên một trang riêng, trang đúng bằng khổ nhãn. Nếu in ra bị mất chữ ở mép, tăng <b>Lề</b> hoặc giảm <b>Cỡ chữ tối đa</b>. <button class="linkbtn" id="btn-print-help" type="button">Xem cách cài đặt khi in</button></p>
         </div>
       </div>
       <div class="dlg-actions">
@@ -422,14 +448,14 @@
   <div id="print-area" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="vendor/xlsx.full.min.js?v=2026.12.16-1"></script>
-  <script src="vendor/docx.umd.js?v=2026.12.16-1"></script>
-  <script src="rules.js?v=2026.12.16-1"></script>
-  <script src="rules-history.js?v=2026.12.16-1"></script>
-  <script src="pin-lock.js?v=2026.12.16-1"></script>
-  <script src="pin-config.js?v=2026.12.16-1"></script>
-  <script src="excel-reader.js?v=2026.12.16-1"></script>
-  <script src="label.js?v=2026.12.16-1"></script>
-  <script src="app.js?v=2026.12.16-1"></script>
+  <script src="vendor/xlsx.full.min.js?v=2026.12.16-2"></script>
+  <script src="vendor/docx.umd.js?v=2026.12.16-2"></script>
+  <script src="rules.js?v=2026.12.16-2"></script>
+  <script src="rules-history.js?v=2026.12.16-2"></script>
+  <script src="pin-lock.js?v=2026.12.16-2"></script>
+  <script src="pin-config.js?v=2026.12.16-2"></script>
+  <script src="excel-reader.js?v=2026.12.16-2"></script>
+  <script src="label.js?v=2026.12.16-2"></script>
+  <script src="app.js?v=2026.12.16-2"></script>
 </body>
 </html>

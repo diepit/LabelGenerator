@@ -13,7 +13,8 @@
   const DEFAULT_SETTINGS = {
     labelW: 72,       // mm
     labelH: 72,       // mm
-    inset: 2,         // mm, lề từ mép nhãn tới khung
+    inset: 3,         // mm, lề từ mép nhãn tới khung (chừa lề an toàn cho máy in cuộn)
+    fontMax: 85,      // %, cỡ chữ tối đa so với cỡ gốc; app tự thu nhỏ thêm nếu chữ dài
     company: 'CÔNG TY CỔ PHẦN MỸ PHẨM THIÊN NHIÊN SONG AN',
     title: 'NHÃN CẤP PHÁT',
     nguoiKiemTra: 'Ngọc Anh',
@@ -105,7 +106,7 @@
   const FIELD_KEYS = ROWS.flat().map((f) => f.k);
   function computeLayout(label, settings) {
     const s = Object.assign({}, DEFAULT_SETTINGS, settings);
-    const key = [s.labelW, s.labelH, s.inset, s.company, s.title].concat(FIELD_KEYS.map((k) => label[k] || '')).join('\u0001');
+    const key = [s.labelW, s.labelH, s.inset, s.fontMax, s.company, s.title].concat(FIELD_KEYS.map((k) => label[k] || '')).join('\u0001');
     let hit = layoutCache.get(key);
     if (!hit) {
       hit = computeLayoutRaw(label, s);
@@ -122,7 +123,8 @@
     const avail = boxH - 4 * BORDER; // khung ngoài + 2 đường kẻ ngang
 
     let chosen = null;
-    for (let scale = 1.2; scale >= 0.5 - 1e-9; scale -= 0.05) {
+    const maxScale = Math.min(1.2, Math.max(0.5, (Number(s.fontMax) || 85) / 100));
+    for (let scale = maxScale; scale >= 0.5 - 1e-9; scale -= 0.05) {
       const z = sizesFor(scale);
       const lh = (pt) => pt * LINE * MM_PER_PT;
       const companyH = countLines([{ text: s.company, bold: true }], z.company, boxW - 2 * PAD_X) * lh(z.company) + 2 * PAD_Y;

@@ -43,7 +43,13 @@
 
   // ---------- cài đặt ----------
   function loadSettings() {
-    try { return Object.assign({}, Label.DEFAULT_SETTINGS, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); }
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      // cài đặt cũ (trước khi có cỡ chữ tối đa): lề cũ 2 mm nâng lên lề an toàn mới
+      if (saved.fontMax == null && saved.inset === 2) delete saved.inset;
+      delete saved.perPage; delete saved.gap;
+      return Object.assign({}, Label.DEFAULT_SETTINGS, saved);
+    }
     catch (e) { return Object.assign({}, Label.DEFAULT_SETTINGS); }
   }
   function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); }
@@ -454,7 +460,8 @@
       const parts = [];
       let lastPaint = performance.now();
       for (let i = 0; i < recs.length; i++) {
-        parts.push(`<div class="print-page" style="width:${s.labelW}mm;height:${s.labelH}mm">${Label.renderLabelHTML(labelOf(recs[i]), s)}</div>`);
+        // thấp hơn khổ giấy 0,5 mm (phần cắt nằm trong lề dưới) để làm tròn không đẩy sang trang trắng
+        parts.push(`<div class="print-page" style="width:${s.labelW}mm;height:${s.labelH - 0.5}mm">${Label.renderLabelHTML(labelOf(recs[i]), s)}</div>`);
         if (performance.now() - lastPaint > 60) {
           loader.progress(Math.round(((i + 1) / recs.length) * 90), `Đang dựng nhãn ${(i + 1).toLocaleString('vi-VN')} / ${recs.length.toLocaleString('vi-VN')}`);
           await nextPaint();
@@ -469,7 +476,19 @@
       loader.hide();
     }
     await nextPaint();
-    window.print();
+    if (localStorage.getItem(PRINT_HELP_KEY) === 'off') window.print();
+    else openPrintHelp();
+  }
+
+  // Hộp nhắc cài đặt hộp thoại in: trang web không tự tắt được dòng ngày giờ / đường link / số trang
+  const PRINT_HELP_KEY = 'nhan-cap-phat.printHelp';
+  function openPrintHelp(onlyShow) {
+    const s = state.settings;
+    $('#ph-size').textContent = `${s.labelW} × ${s.labelH} mm`;
+    $('#ph-off').checked = localStorage.getItem(PRINT_HELP_KEY) === 'off';
+    $('#ph-go').hidden = !!onlyShow;
+    $('#print-help').returnValue = '';
+    $('#print-help').showModal();
   }
 
   // ---------- cài đặt ----------
@@ -482,6 +501,7 @@
     const f = $('#settings-form');
     const s = Object.assign({}, state.settings);
     for (const k of ['labelW', 'labelH', 'inset']) s[k] = Math.max(0, Number(f.elements[k].value) || Label.DEFAULT_SETTINGS[k]);
+    s.fontMax = Math.min(120, Math.max(50, Math.round(Number(f.elements.fontMax.value) || Label.DEFAULT_SETTINGS.fontMax)));
     s.title = f.elements.title.value.trim() || Label.DEFAULT_SETTINGS.title;
     s.company = f.elements.company.value.trim() || Label.DEFAULT_SETTINGS.company;
     return s;
@@ -979,6 +999,12 @@
     $('#btn-docx').addEventListener('click', exportDocx);
     $('#btn-print').addEventListener('click', printLabels);
     window.addEventListener('afterprint', () => { $('#print-area').innerHTML = ''; });
+    $('#print-help').addEventListener('close', () => {
+      if ($('#ph-off').checked) localStorage.setItem(PRINT_HELP_KEY, 'off'); else localStorage.removeItem(PRINT_HELP_KEY);
+      if ($('#print-help').returnValue === 'print') window.print();
+      else if ($('#print-area').innerHTML && $('#print-help').returnValue !== 'print') $('#print-area').innerHTML = '';
+    });
+    $('#btn-print-help').addEventListener('click', () => { $('#settings').close(); openPrintHelp(true); });
 
     // khởi động Worker sớm để lần mở file đầu không phải chờ tải thư viện
     getWorker();
