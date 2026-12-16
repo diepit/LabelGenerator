@@ -14,7 +14,8 @@
     labelW: 72,       // mm
     labelH: 72,       // mm
     inset: 3,         // mm, lề từ mép nhãn tới khung (chừa lề an toàn cho máy in cuộn)
-    offsetY: 0,       // mm, dịch cả nhãn xuống (+) hoặc lên (-) để bù máy in lệch; khung thu lại cho vừa
+    offsetY: 16,      // mm, dịch cả nhãn xuống (+) hoặc lên (-) để bù máy in lệch; khung thu lại cho vừa.
+                      // 16 mm: máy Godex ở công ty bắt đầu in sớm hơn đầu tem khoảng 16 mm
     fontMax: 85,      // %, cỡ chữ tối đa so với cỡ gốc; app tự thu nhỏ thêm nếu chữ dài
     company: 'CÔNG TY CỔ PHẦN MỸ PHẨM THIÊN NHIÊN SONG AN',
     title: 'NHÃN CẤP PHÁT',
